@@ -1,0 +1,14 @@
+How to run SolarSat live camera website
+
+1) Put solar_model.h5 and class_names.txt in this folder OR keep them two folders above in astrocode. The app searches both places.
+
+2) Install requirements:
+   pip install -r requirements_live.txt
+
+3) Run:
+   python app.py
+
+4) Open:
+   http://127.0.0.1:5000/live.html
+
+The live AI camera stream appears inside the existing center video box.

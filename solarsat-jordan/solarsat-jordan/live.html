@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SolarSat | Live</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:"Inter",sans-serif;}
+
+    body{
+      width:100%;
+      height:100vh;
+      background:#020202;
+      color:#fff;
+      overflow:hidden;
+    }
+
+   .live-page{
+  width:100%;
+  height:100vh;
+  padding:14px 28px;
+  background:
+    linear-gradient(
+      rgba(0,0,0,.40),
+      rgba(0,0,0,.50)
+    ),
+    url("assets/ai.png"),
+    #020202;
+  background-size:110% auto;
+  background-repeat:no-repeat;
+  background-position:center center;
+  overflow:hidden;
+}
+
+    .top-bar{
+      height:58px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:8px 22px 0;
+      position:relative;
+      z-index:5;
+    }
+
+    .logo{
+      font-size:19px;
+      font-weight:800;
+      letter-spacing:.4px;
+      color:#fff;
+      text-decoration:none;
+    }
+
+    .logo span{color:#d97955;}
+
+    .back-home{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      color:rgba(255,255,255,.78);
+      text-decoration:none;
+      font-size:13px;
+      font-weight:500;
+      padding:9px 17px;
+      border:1px solid rgba(215,121,85,.35);
+      border-radius:30px;
+      background:rgba(0,0,0,.35);
+      backdrop-filter:blur(5px);
+      transition:.3s;
+    }
+
+    .back-home:hover{
+      color:#d97955;
+      border-color:rgba(215,121,85,.75);
+      box-shadow:0 0 16px rgba(215,121,85,.18);
+      transform:translateX(-4px);
+    }
+
+    .dashboard{
+      height:calc(100vh - 58px);
+      display:grid;
+      grid-template-columns:.9fr 1.6fr .9fr;
+      gap:26px;
+      align-items:center;
+      padding:0 18px 18px;
+      overflow:hidden;
+    }
+
+    .charts-left{
+      display:flex;
+      flex-direction:column;
+      gap:25px;
+    }
+
+    .chart-card{
+      background:transparent;
+      border:none;
+      padding:0;
+    }
+
+    .chart-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:end;
+      margin-bottom:6px;
+    }
+
+    .chart-title h3{
+      font-size:16px;
+      font-weight:900;
+      margin:0;
+      letter-spacing:.2px;
+      text-shadow:0 0 10px rgba(255,255,255,.12);
+    }
+
+    .chart-title small{
+      display:block;
+      font-size:11px;
+      color:rgba(255,255,255,.55);
+      margin-top:6px;
+      font-weight:400;
+    }
+
+    .chart-title span{
+      color:#e87535;
+      font-size:13px;
+      font-weight:800;
+    }
+
+    .line-chart{
+      width:100%;
+      height:150px;
+      overflow:visible;
+    }
+
+    .grid-line{
+      stroke:rgba(255,255,255,.09);
+      stroke-width:1;
+    }
+
+    .label{
+      fill:rgba(255,255,255,.65);
+      font-size:12px;
+    }
+
+    .month{
+      fill:rgba(255,255,255,.68);
+      font-size:10px;
+      font-weight:500;
+    }
+
+    .line-main{
+      fill:none;
+      stroke:#e87535;
+      stroke-width:2.4;
+      filter:drop-shadow(0 0 5px rgba(232,117,53,.5));
+    }
+
+    .line-soft{
+      fill:none;
+      stroke:rgba(255,168,92,.6);
+      stroke-width:1.5;
+    }
+
+    .dot{
+      fill:#050505;
+      stroke:#f59a55;
+      stroke-width:2.5;
+    }
+
+    .live-center{
+      text-align:center;
+      transform:translateY(8px);
+    }
+
+    .live-title{
+      color:#fff;
+      font-size:30px;
+      font-style:italic;
+      font-weight:900;
+      letter-spacing:1px;
+      margin-bottom:8px;
+      text-shadow:0 0 18px rgba(255,91,38,.85);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+    }
+
+    .live-indicator{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background:#ff0000;
+      box-shadow:0 0 12px #ff0000;
+      animation:pulse 1.5s infinite;
+      margin-top:4px;
+    }
+
+    @keyframes pulse{
+      0%{opacity:1;}
+      50%{opacity:.45;}
+      100%{opacity:1;}
+    }
+
+    .video-box{
+      width:100%;
+      max-width:760px;
+      margin:auto;
+      border:1px solid rgba(214,104,48,.42);
+      background:rgba(0,0,0,.42);
+      padding:8px;
+      border-radius:5px;
+      box-shadow:0 0 18px rgba(255,105,37,.12), inset 0 0 14px rgba(255,105,37,.06);
+    }
+
+    .video-screen{
+      height:300px;
+      background:#000;
+      border:1px solid rgba(214,104,48,.24);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:rgba(255,255,255,.28);
+      font-size:17px;
+      letter-spacing:2px;
+      overflow:hidden;
+    }
+
+    .video-screen img{
+      width:100%;
+      height:100%;
+      display:block;
+      object-fit:fill;
+    }
+
+    .video-controls{
+      height:40px;
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:0 9px;
+    }
+
+    .pause{
+      font-size:22px;
+      color:#fff;
+    }
+
+    .progress{
+      flex:1;
+      height:4px;
+      background:rgba(255,255,255,.17);
+      border-radius:50px;
+      overflow:hidden;
+    }
+
+    .progress span{
+      display:block;
+      width:42%;
+      height:100%;
+      background:linear-gradient(90deg,#d87338,#f6a458);
+    }
+
+    .live-dot{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      color:#fff;
+      white-space:nowrap;
+    }
+
+    .live-dot::before{
+      content:"";
+      width:10px;
+      height:10px;
+      background:red;
+      border-radius:50%;
+      box-shadow:0 0 12px red;
+    }
+
+    .right-panel{
+      background:transparent;
+      border:none;
+      padding:0;
+    }
+
+    .donut-wrap{
+      display:flex;
+      justify-content:center;
+      margin:14px 0 16px;
+    }
+
+    .donut{
+      width:235px;
+      height:235px;
+      border-radius:50%;
+      position:relative;
+      background:conic-gradient(
+        #f28a3f 0deg 92deg,
+        rgba(242,138,63,.74) 92deg 146deg,
+        rgba(242,138,63,.52) 146deg 202deg,
+        rgba(242,138,63,.32) 202deg 258deg,
+        rgba(255,255,255,.06) 258deg 360deg
+      );
+      box-shadow:0 0 26px rgba(242,138,63,.16);
+    }
+
+    .donut::before{
+      content:"";
+      position:absolute;
+      inset:30px;
+      background:#050505;
+      border-radius:50%;
+      border:1px solid rgba(242,138,63,.35);
+      box-shadow:inset 0 0 22px rgba(242,138,63,.08);
+    }
+
+    .donut::after{
+      content:"";
+      position:absolute;
+      inset:72px;
+      border-radius:50%;
+      background:radial-gradient(circle at 55% 55%, rgba(242,138,63,.18), transparent 35%), rgba(0,0,0,.9);
+      border:1px solid rgba(242,138,63,.18);
+    }
+
+    .legend{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      max-width:285px;
+      margin:auto;
+    }
+
+    .legend-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:rgba(255,255,255,.68);
+      font-size:12px;
+    }
+
+    .legend-row div{
+      display:flex;
+      align-items:center;
+      gap:9px;
+    }
+
+    .excel-link{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:7px;
+      align-items:flex-start;
+      padding:10px 12px;
+      border:1px solid rgba(216,115,56,.35);
+      border-radius:10px;
+      background:rgba(0,0,0,.28);
+      box-shadow:0 0 12px rgba(216,115,56,.12);
+    }
+
+    .excel-link a{
+      color:#fff;
+      text-decoration:none;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+
+    .excel-link a i{
+      color:#e87535;
+      margin-right:7px;
+    }
+
+    .excel-link span{
+      color:rgba(255,255,255,.62);
+      font-size:10px;
+      line-height:1.45;
+    }
+
+
+    .bullet{
+      width:8px;
+      height:8px;
+      border-radius:50%;
+      background:#d87338;
+      box-shadow:0 0 10px rgba(216,115,56,.55);
+    }
+
+    @media (max-width:1200px){
+      body{overflow:auto;height:auto;}
+      .live-page{height:auto;min-height:100vh;overflow:visible;background-size:cover;}
+      .dashboard{
+        height:auto;
+        grid-template-columns:1fr;
+        overflow:visible;
+      }
+      .video-box{max-width:100%;}
+      .video-screen{height:300px;}
+    }
+  </style>
+</head>
+
+<body>
+
+  <section class="live-page">
+
+    <div class="top-bar">
+      <a href="home.html" class="logo">Solar<span>Sat</span></a>
+
+      <a href="home.html" class="back-home">
+        <i class="fa-solid fa-arrow-left"></i>
+        Back to Home
+      </a>
+    </div>
+
+    <div class="dashboard">
+
+      <div class="charts-left">
+
+        <div class="chart-card">
+          <div class="chart-title">
+            <div>
+              <h3>Solar Suitability Trend</h3>
+              <small>Suitability score (%)</small>
+            </div>
+            <span id="suitabilityTrendValue">▲ --%</span>
+          </div>
+
+          <svg class="line-chart" id="suitabilityChart" viewBox="0 0 430 230">
+            <line class="grid-line" x1="45" y1="30" x2="420" y2="30"/>
+            <line class="grid-line" x1="45" y1="70" x2="420" y2="70"/>
+            <line class="grid-line" x1="45" y1="110" x2="420" y2="110"/>
+            <line class="grid-line" x1="45" y1="150" x2="420" y2="150"/>
+            <line class="grid-line" x1="45" y1="190" x2="420" y2="190"/>
+            <text class="label" x="8" y="35">100</text>
+            <text class="label" x="15" y="75">80</text>
+            <text class="label" x="15" y="115">60</text>
+            <text class="label" x="15" y="155">40</text>
+            <text class="label" x="15" y="195">20</text>
+            <polyline class="line-main" points="50,178 88,150 126,128 164,128 202,104 240,132 278,92 316,72 354,92 392,70 420,38"/>
+            <circle class="dot" cx="50" cy="178" r="4"/>
+            <circle class="dot" cx="88" cy="150" r="4"/>
+            <circle class="dot" cx="126" cy="128" r="4"/>
+            <circle class="dot" cx="164" cy="128" r="4"/>
+            <circle class="dot" cx="202" cy="104" r="4"/>
+            <circle class="dot" cx="240" cy="132" r="4"/>
+            <circle class="dot" cx="278" cy="92" r="4"/>
+            <circle class="dot" cx="316" cy="72" r="4"/>
+            <circle class="dot" cx="354" cy="92" r="4"/>
+            <circle class="dot" cx="392" cy="70" r="4"/>
+            <circle class="dot" cx="420" cy="38" r="4"/>
+
+            <text class="month" x="45" y="220">Jan</text>
+            <text class="month" x="78" y="220">Feb</text>
+            <text class="month" x="111" y="220">Mar</text>
+            <text class="month" x="144" y="220">Apr</text>
+            <text class="month" x="177" y="220">May</text>
+            <text class="month" x="210" y="220">Jun</text>
+            <text class="month" x="243" y="220">Jul</text>
+            <text class="month" x="276" y="220">Aug</text>
+            <text class="month" x="309" y="220">Sep</text>
+            <text class="month" x="342" y="220">Oct</text>
+            <text class="month" x="375" y="220">Nov</text>
+            <text class="month" x="405" y="220">Dec</text>
+          </svg>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title">
+            <div>
+              <h3>AI Classification Activity</h3>
+              <small>Images analyzed per cycle</small>
+            </div>
+            <span id="activityTrendValue">▲ --</span>
+          </div>
+
+          <svg class="line-chart" id="activityChart" viewBox="0 0 430 230">
+            <line class="grid-line" x1="45" y1="30" x2="420" y2="30"/>
+            <line class="grid-line" x1="45" y1="70" x2="420" y2="70"/>
+            <line class="grid-line" x1="45" y1="110" x2="420" y2="110"/>
+            <line class="grid-line" x1="45" y1="150" x2="420" y2="150"/>
+            <line class="grid-line" x1="45" y1="190" x2="420" y2="190"/>
+            <text class="label" x="8" y="35">1400</text>
+            <text class="label" x="8" y="75">1000</text>
+            <text class="label" x="15" y="115">800</text>
+            <text class="label" x="15" y="155">400</text>
+            <text class="label" x="15" y="195">200</text>
+            <polyline class="line-soft" points="50,180 88,150 126,140 164,112 202,95 240,105 278,82 316,55 354,70 392,52 420,30"/>
+            <polyline class="line-main" points="50,182 88,148 126,136 164,104 202,88 240,96 278,65 316,36 354,54 392,38 420,18"/>
+            <circle class="dot" cx="50" cy="182" r="4"/>
+            <circle class="dot" cx="88" cy="148" r="4"/>
+            <circle class="dot" cx="126" cy="136" r="4"/>
+            <circle class="dot" cx="164" cy="104" r="4"/>
+            <circle class="dot" cx="202" cy="88" r="4"/>
+            <circle class="dot" cx="240" cy="96" r="4"/>
+            <circle class="dot" cx="278" cy="65" r="4"/>
+            <circle class="dot" cx="316" cy="36" r="4"/>
+            <circle class="dot" cx="354" cy="54" r="4"/>
+            <circle class="dot" cx="392" cy="38" r="4"/>
+            <circle class="dot" cx="420" cy="18" r="4"/>
+
+            <text class="month" x="45" y="220">Jan</text>
+            <text class="month" x="78" y="220">Feb</text>
+            <text class="month" x="111" y="220">Mar</text>
+            <text class="month" x="144" y="220">Apr</text>
+            <text class="month" x="177" y="220">May</text>
+            <text class="month" x="210" y="220">Jun</text>
+            <text class="month" x="243" y="220">Jul</text>
+            <text class="month" x="276" y="220">Aug</text>
+            <text class="month" x="309" y="220">Sep</text>
+            <text class="month" x="342" y="220">Oct</text>
+            <text class="month" x="375" y="220">Nov</text>
+            <text class="month" x="405" y="220">Dec</text>
+          </svg>
+        </div>
+
+      </div>
+
+      <div class="live-center">
+        <div class="live-title">
+          LIVE
+          <span class="live-indicator"></span>
+        </div>
+
+        <div class="video-box">
+          <div class="video-screen"><img src="/video_feed" alt="Live AI camera feed"></div>
+
+          <div class="video-controls">
+            <i class="fa-solid fa-pause pause"></i>
+            <div class="progress"><span></span></div>
+            <div class="live-dot">LIVE</div>
+            <i class="fa-solid fa-expand"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="chart-title">
+          <div>
+            <h3>AI Solar Analysis TOP 10</h3>
+            <small>Suitability classes</small>
+          </div>
+        </div>
+
+        <div class="donut-wrap">
+          <div class="donut" id="metricsDonut"></div>
+        </div>
+
+        <div class="legend">
+          <div class="legend-row"><div><span class="bullet"></span>Suitable Area</div><span id="suitableArea">--%</span></div>
+          <div class="legend-row"><div><span class="bullet"></span>Medium Area</div><span id="mediumArea">--%</span></div>
+          <div class="legend-row"><div><span class="bullet"></span>Not Suitable</div><span id="notSuitable">--%</span></div>
+          <div class="legend-row"><div><span class="bullet"></span>Sunlight Exposure</div><span id="sunlightExposure">--%</span></div>
+          <div class="legend-row"><div><span class="bullet"></span>Obstacle Detection</div><span id="obstacleDetection">Active</span></div>
+          <div class="legend-row"><div><span class="bullet"></span>AI Classification</div><span id="aiClassification">Live</span></div>
+
+          <div class="excel-link">
+            <a id="downloadExcelBtn" href="/download_excel" download="solar_analysis_log_with_charts.xlsx"><i class="fa-solid fa-file-excel"></i>Download Excel Log</a>
+            <span id="excelStatus">Excel: collecting live details...</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+<script>
+  const donut = document.getElementById("metricsDonut");
+  const suitableEl = document.getElementById("suitableArea");
+  const mediumEl = document.getElementById("mediumArea");
+  const notSuitableEl = document.getElementById("notSuitable");
+  const sunlightEl = document.getElementById("sunlightExposure");
+  const obstacleEl = document.getElementById("obstacleDetection");
+  const aiEl = document.getElementById("aiClassification");
+  const excelStatusEl = document.getElementById("excelStatus");
+  const downloadExcelBtn = document.getElementById("downloadExcelBtn");
+  const suitabilityTrendValue = document.getElementById("suitabilityTrendValue");
+  const activityTrendValue = document.getElementById("activityTrendValue");
+  const suitabilityChart = document.getElementById("suitabilityChart");
+  const activityChart = document.getElementById("activityChart");
+
+  if (downloadExcelBtn) {
+    downloadExcelBtn.addEventListener("click", async (event) => {
+      event.preventDefault();
+      try {
+        if (excelStatusEl) excelStatusEl.textContent = "Preparing Excel download...";
+        const response = await fetch(`/download_excel?t=${Date.now()}`, { cache: "no-store" });
+        if (!response.ok) throw new Error("Download request failed");
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `solar_analysis_log_with_charts_${Date.now()}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        if (excelStatusEl) excelStatusEl.textContent = "Excel file downloaded successfully.";
+      } catch (error) {
+        if (excelStatusEl) excelStatusEl.textContent = "Download failed. Opening direct Excel link...";
+        window.location.href = `/download_excel?t=${Date.now()}`;
+      }
+    });
+  }
+
+  // Rolling live values for the two left charts. They update without refreshing the page.
+  let suitabilityHistory = [26, 40, 51, 51, 63, 49, 70, 80, 69, 81, 96];
+  let activityHistory = [260, 420, 540, 820, 960, 880, 1060, 1370, 1180, 1340, 1500];
+  let previousFramesAnalyzed = null;
+
+  function clamp(value, min, max) {
+    const n = Number(value);
+    if (Number.isNaN(n)) return min;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function clampPercent(value) {
+    return Math.round(clamp(value, 0, 100));
+  }
+
+  function pushRolling(arr, value) {
+    arr.push(value);
+    while (arr.length > 11) arr.shift();
+  }
+
+  function chartPoints(values, minValue, maxValue) {
+    const left = 50;
+    const right = 420;
+    const top = 30;
+    const bottom = 190;
+    const step = (right - left) / (values.length - 1);
+
+    return values.map((value, index) => {
+      const x = left + index * step;
+      const normalized = (clamp(value, minValue, maxValue) - minValue) / (maxValue - minValue);
+      const y = bottom - normalized * (bottom - top);
+      return { x, y };
+    });
+  }
+
+  function updateLineChart(svg, values, minValue, maxValue) {
+    if (!svg) return;
+    const points = chartPoints(values, minValue, maxValue);
+    const pointString = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+
+    const mainLine = svg.querySelector("polyline.line-main");
+    if (mainLine) mainLine.setAttribute("points", pointString);
+
+    const softLine = svg.querySelector("polyline.line-soft");
+    if (softLine) {
+      const softPoints = values.map((v, i) => i === 0 ? v : (v * 0.88 + values[i - 1] * 0.12));
+      const softString = chartPoints(softPoints, minValue, maxValue)
+        .map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      softLine.setAttribute("points", softString);
+    }
+
+    const dots = svg.querySelectorAll("circle.dot");
+    dots.forEach((dot, index) => {
+      const p = points[index];
+      if (p) {
+        dot.setAttribute("cx", p.x.toFixed(1));
+        dot.setAttribute("cy", p.y.toFixed(1));
+      }
+    });
+  }
+
+  async function updateLiveMetrics() {
+    try {
+      const response = await fetch(`/metrics?t=${Date.now()}`, { cache: "no-store" });
+      const data = await response.json();
+
+      const suitable = clampPercent(data.suitable_area);
+      const medium = clampPercent(data.medium_area);
+      const notSuitable = clampPercent(data.not_suitable);
+      const sunlight = clampPercent(data.sunlight_exposure);
+      const solarScore = clamp(data.solar_score ?? suitable, 0, 100);
+      const framesAnalyzed = Number(data.total_frames_analyzed ?? 0);
+
+      suitableEl.textContent = `${suitable}%`;
+      mediumEl.textContent = `${medium}%`;
+      notSuitableEl.textContent = `${notSuitable}%`;
+      sunlightEl.textContent = `${sunlight}%`;
+      obstacleEl.textContent = data.obstacle_detection || "Active";
+      aiEl.textContent = data.ai_classification || "Live";
+
+      if (excelStatusEl) {
+        const detailRows = data.excel_detail_rows ?? 0;
+        const averageRows = data.excel_average_rows ?? 0;
+        const nextAvg = data.next_average_in_seconds ?? 120;
+        excelStatusEl.textContent = `Excel: ${detailRows} details | ${averageRows} averages + charts | next avg in ${nextAvg}s`;
+      }
+
+      // Donut chart update.
+      const suitableDeg = suitable * 3.6;
+      const mediumDeg = suitableDeg + medium * 3.6;
+      const notSuitableDeg = mediumDeg + notSuitable * 3.6;
+
+      donut.style.background = `conic-gradient(
+        #f28a3f 0deg ${suitableDeg}deg,
+        rgba(242,138,63,.74) ${suitableDeg}deg ${mediumDeg}deg,
+        rgba(242,138,63,.38) ${mediumDeg}deg ${notSuitableDeg}deg,
+        rgba(255,255,255,.06) ${notSuitableDeg}deg 360deg
+      )`;
+
+      // Left live charts update.
+      pushRolling(suitabilityHistory, solarScore);
+      updateLineChart(suitabilityChart, suitabilityHistory, 0, 100);
+      suitabilityTrendValue.textContent = `▲ ${solarScore.toFixed(1)}%`;
+
+      let activityValue;
+      if (previousFramesAnalyzed === null) {
+        activityValue = Math.max(1, framesAnalyzed);
+      } else {
+        activityValue = Math.max(1, framesAnalyzed - previousFramesAnalyzed);
+      }
+      previousFramesAnalyzed = framesAnalyzed;
+
+      // Scale per-second activity so the existing visual axis remains readable.
+      const visualActivity = clamp(activityValue * 100, 0, 1500);
+      pushRolling(activityHistory, visualActivity);
+      updateLineChart(activityChart, activityHistory, 0, 1500);
+      activityTrendValue.textContent = `▲ ${activityValue}`;
+
+    } catch (error) {
+      aiEl.textContent = "Connecting";
+    }
+  }
+
+  updateLiveMetrics();
+  setInterval(updateLiveMetrics, 1000);
+</script>
+
+</body>
+</html>
